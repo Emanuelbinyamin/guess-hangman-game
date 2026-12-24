@@ -1,0 +1,293 @@
+﻿@page "/try"
+<link href="css/aboutmestyle.css" rel="stylesheet" />
+<title> Guessing game 🤔?!...</title>
+@inject IJSRuntime JSRuntime
+
+
+
+@if (isFirstPlayer)
+{
+    <div title="player1" class="header">Insert the word </div>
+}
+else if (countTrue == letters.Length)//winner
+{
+    <div class="header @winMsg">Winner</div>
+}
+else if (countWrong == srcswrong.Length - 1)//wrong-->loser
+{
+    <div class="header @loseMsg">Losserrr!</div>
+}
+else
+{
+    <div title="player2" class="header">Play...! </div>
+}
+<div class="row">
+    <div class="leftcolumn">
+        @if (countTrue != letters.Length && countWrong != srcswrong.Length - 1)//still doesn't win or doesn't lose
+        {
+            <div class="word">
+                @for (int i = 0; i < letters.Length; i++)
+                {
+                    <span class="lbl">@letters[i] </span>
+                }
+                <br />
+            </div>
+
+            <div class="keyboard">
+                <div>
+                    @for (int i = 0; i < qwerty.Length; i++)
+                    {
+                        string curLine = qwerty[i];
+                        for (int j = 0; j < curLine.Length; j++)
+                        {
+                            char key = curLine[j];
+                            bool disabled = pressedLetters.Contains(key);//את האות שהמשתמש השני לחץ ,  יעשה תצוגת__ בשביל שלא ילחץ על זה שוב
+                            if (curLetter == letters.Length && isFirstPlayer)
+                            {
+                                <button class="key" @onclick="(()=> Key_Click(key))" disabled="@(curLetter==letters.Length)">@key</button>
+                            }
+                            else if (countWrong == srcswrong.Length - 1 && !isFirstPlayer)
+                            {
+                                <button class="key" @onclick="(()=> Key_Click(key))" disabled="@(countWrong==srcswrong.Length-1)">@key</button>
+                            }
+                            else
+                            {
+                                <button class="key" @onclick="(()=> Key_Click(key))" disabled="@disabled"><b>@key</b></button>
+                            }
+                        }
+                        <br />
+                    }
+                </div>
+                @if (isFirstPlayer)
+                {
+                    <div onmouseover=@(cursor_no_drop)>
+                        <button class="key" @onclick="Key_Delete" style="cursor:@no_drop_del;" disabled=@(curLetter==0)><b>Del</b></button>
+                        <button class="key" @onclick="Key_Ok" style="cursor:@no_drop_ok;" disabled=@(curLetter<letters.Length)><b>OK</b></button>
+                    </div>
+                }
+            </div>
+        }
+        else if (countTrue == letters.Length)//winner
+        {
+            //המילה שהצליח לנחש ותיעלם אחרי כמה שניות
+            <div class="word" style="display:@display">
+                @for (int i = 0; i < letters.Length; i++)
+                {
+                    <span class="lbl">@letters[i] </span>
+                }
+                <br />
+            </div>
+            <br />
+            <p>@new_msg</p>
+            if (is_finished_adding)
+            {
+                is_finished_adding = false;
+                Task.Run(() => my_msg("winnerrrrr"));
+            }
+        }
+        else if (countWrong == srcswrong.Length - 1)//wrong-->loser
+        {
+            <br />
+            <p>@new_msg</p>
+            if (is_finished_adding)
+            {
+                is_finished_adding = false;
+                Task.Run(() => my_msg("loserrrr"));
+            }
+            <div class="">
+                <div class="divtoinfotmationpage">
+                    <h2>Do you want to play again?!</h2>
+                    <br />
+                    <h2> -- <b>SURE!</b> --</h2>
+                    <button @onclick="PlayAgain">Play!</button>
+                </div>
+            </div>
+
+            //<img class="subscribepic" style="width:@(width_pic_grow+"%");" src="images/hanged6.jpeg">
+        }
+
+    </div>
+
+
+    <div class="rightcolumn">
+        @if (!isFirstPlayer)//שחקן 2
+        {
+            <div>
+                <h2>ERRORS:</h2>
+                <br>
+                <img class="img" src=@srcswrong[countWrong] />
+            </div>
+
+            <div class="divtoinfotmationpage">
+                <p>trys:</p>
+                <p class="thelinktoinformationpage">
+                    <b>@countWrong/6</b>
+                </p>
+            </div>
+        }
+        else//שחקן 1 הצגת אורך מילים שניתנת לשינוי
+        {
+
+        }
+
+    </div>
+</div>
+
+
+
+
+<div class="footer">Word guessing game!</div>
+
+
+@code {
+    //animation
+    private string display = "block";
+    protected override void OnInitialized()
+    {
+        set_Hunged_pics();
+        SetLetters();
+    }
+    int width_pic_grow = 0;
+    public async void WidthGrow()
+    {
+        Thread.Sleep(500);
+        width_pic_grow += 5;
+        if (width_pic_grow >= 90)
+            width_pic_grow = 90;
+        await InvokeAsync(StateHasChanged);//טוען מחדש את החלק של הhtml
+        WidthGrow();
+    }
+    private string new_msg = "";
+
+    public async void my_msg(string msg)//פעולה שמציגה אות אחרנ אות מהקלט שלה עד שיסתיים החיבור
+    {
+        for (int i = 0; i < msg.Length; i++)
+        {
+            new_msg += msg[i];
+            await InvokeAsync(StateHasChanged);
+            Thread.Sleep(200);
+        }
+        display = "none";//אין כבר צורך להראות את המילה בה ניצח
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private bool is_finished_adding = true;//שידע לא לעשות אני-סוף פעולות של my msg
+
+    private void PlayAgain()//טוען חדש
+    {
+        // Use JavaScript to reload the page
+        JSRuntime.InvokeVoidAsync("location.reload");//command that reloads the entire page. This will reset all the state and essentially start the page from scratch
+    }
+
+
+
+    //
+    //
+
+    private char[] letters = new char[5];
+    private string[] srcswrong = new string[7];
+
+    private string[] qwerty = { "qwertyuiop", "asdfghjkl", "zxcvbnm" };
+    private int curLetter = 0;
+
+    private string wordToGuess = "";
+    private string pressedLetters = "";
+
+    private bool isFirstPlayer = true;
+
+    private string no_drop_del = "no-drop";
+    private string no_drop_ok = "no-drop";
+
+    private int countTrue = 0;
+    private int countWrong = 0;
+
+    private string loseMsg = "";
+    private string winMsg = "";
+
+    public void set_Hunged_pics()
+    {
+        srcswrong[0] = "images/myimage (2).jpg";
+        srcswrong[1] = "images/hanged1.jpeg";
+        srcswrong[2] = "images/hanged2.jpeg";
+        srcswrong[3] = "images/hanged3.jpeg";
+        srcswrong[4] = "images/hanged4.jpeg";
+        srcswrong[5] = "images/hanged5.jpeg";
+        srcswrong[6] = "images/hanged6.jpeg";
+    }
+
+    public async void cursor_no_drop()//מראה אם אפשר ללחוץ על כפתור
+    {
+        if (curLetter > 0)
+        {
+            no_drop_del = "";
+        }
+        else no_drop_del = "no-drop";
+        if (curLetter == letters.Length)
+        {
+            no_drop_ok = "";
+        }
+        else no_drop_ok = "no-drop";
+        await InvokeAsync(StateHasChanged);//html-טוען מחדש את החלק של
+    }
+
+    public void Key_Click(char key)
+    {
+        if (isFirstPlayer)
+        {
+            if (curLetter < letters.Length)
+            {
+                letters[curLetter] = key;
+                curLetter++;
+            }
+        }
+        else
+        {  //in secound player
+            pressedLetters += key;
+
+            if (wordToGuess.Contains(key))//כמו שזה נקרא: אם המילה שצריך לנחש מכילה את הערך שהשחקן השני הכניס
+            {
+                for (int i = 0; i < wordToGuess.Length; i++)
+                {
+                    // בודק על כול ערך מדד במילה הנדרשת אם הופיע, ואפילו אם יותר מפעם אחת, ומציב את האות המנוחשת בתוך למסךץ
+                    if (wordToGuess[i] == key)
+                    {
+                        letters[i] = key;
+                        countTrue++;
+                    }
+                }
+            }
+            else countWrong++;
+        }
+
+    }
+
+    public void Key_Delete()
+    {
+        curLetter--;
+        letters[curLetter] = '_';
+    }
+    public void Key_Ok()
+    {
+        for (int i = 0; i < letters.Length; i++)
+            wordToGuess += letters[i];
+        SetLetters();//מציג מחדש שאין כלום -יציג תת-קו(_) בכדי שהמשתמש השני יכניס, כמו בהתחלה
+        isFirstPlayer = false;//now the seconed player..
+    }
+    public void SetLetters()
+    {
+        for (int i = 0; i < letters.Length; i++)
+            letters[i] = '_';
+    }
+
+}
+<!--יציג
+    אחרי האנימציה קישור לדף  blank..
+<div class="@xory">
+    <div class="divtoinfotmationpage">
+        <h2>Do you wanne play again?!</h2>
+        <br />
+        <h2>  -- <b>SURE!</b> --</h2>
+        <a href="/c" class="thelinktoinformationpage">Play!</a>
+    </div>
+</div>]
+-->

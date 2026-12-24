@@ -1,0 +1,130 @@
+﻿
+body {
+    background-image: url('../images/background1.jpg');
+    background-size:cover;
+}
+
+.header {
+    display: block;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    border-bottom: 2px solid white;
+}
+.header2 {
+    display:none;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    border-bottom: 2px solid white;
+    
+}
+
+.footer {
+    text-align: center;
+    background-color: #89C4E1;
+    padding: 10px;
+    color: white;
+    font-size: 20px;
+    position:fixed;
+    bottom:0px;
+}
+
+.main {
+    display: table;
+    margin:auto;  
+    width:900px;/*אם הרוחב של התמונה/ות גדול יותר אוטומטי יורד שורה*/
+    height:300px;
+}
+
+div.gallery {
+    margin: 5px;
+    float: left;
+    
+
+}
+    div.gallery img {
+        width: 200px;
+        height: 200px;
+        border-radius: 10px;
+    }
+
+
+
+
+
+.divtoinfotmationpage2 {
+    background-color: #F2F2F2;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    display: inline-block;
+    position: absolute;
+    bottom: 20%;
+    right: 5%;
+}
+
+    .divtoinfotmationpage2 p {
+        font-size: 24px;
+        margin-bottom: 10px
+    }
+
+.thelinktoinformationpage2 {
+    display: inline-block;
+    background-color: #4CAF50;
+    color: white;
+    font-size: 18px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+    .thelinktoinformationpage2:hover {
+        color: black;
+    }
+
+.NOPClicked {
+    display: none;
+}
+
+
+.divtoinfotmationpage3 {
+    background-color: #F2F2F2;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    display: none; /**/
+    margin: auto;
+    width: 40%;
+    
+}
+.center{text-align:center;}
+.divtoinfotmationpage3 p {
+    font-size: 24px;
+    margin-bottom: 10px
+}
+
+.thelinktoinformationpage3 {
+    display: inline-block;
+    background-color: #4CAF50;
+    color: white;
+    font-size: 18px;
+    padding: 10px 20px;
+    width:70px;
+    border-radius: 10px;
+    text-decoration: none;
+    margin-bottom:5px;
+}
+.thelinktoinformationpage3:hover {
+    background-color: black;
+}
+
+    .NOPClickeAboutme {
+        display: inline-block;
+    }
+
+
+.NOPClickeAboutme2 {
+    display: block;
+}
+

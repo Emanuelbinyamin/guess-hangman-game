@@ -1,0 +1,28 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+packages/
+TestResults/
+*.cache
+*.log
+
+# Visual Studio & VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS / Misc
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/
+
+# Uncomment if it holds local passwords or API keys:
+# appsettings.Development.json
